@@ -6,7 +6,7 @@ from google import genai
 from google.genai import types
 
 
-def main():
+def main() -> None:
     # print("Hello from ai-agent!")
     parser = argparse.ArgumentParser(description="Chatbot")
     parser.add_argument("user_prompt", type=str, help="User prompt")
