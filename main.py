@@ -35,7 +35,8 @@ def main() -> None:
     # if response.usage_metadata:
     #     print(f"Response: {response.text}")
     if response.function_calls is not None:
-        return f"Calling function: {function_call.name}({function_call.args})"
+        for function_call in response.function_calls:
+            print(f"Calling function: {function_call.name}({function_call.args})")
     else:
         print(f"Response: {response.text}")
     # else:
