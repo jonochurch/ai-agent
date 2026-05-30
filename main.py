@@ -5,6 +5,9 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
+from functions.call_function import available_functions
+from functions.prompts import system_prompt
+
 
 def main() -> None:
     # print("Hello from ai-agent!")
@@ -25,11 +28,18 @@ def main() -> None:
     response = client.models.generate_content(
         model="gemini-2.5-flash",
         contents=messages,
+        config=types.GenerateContentConfig(
+            tools=[available_functions], system_instruction=system_prompt
+        ),
     )
-    if response.usage_metadata:
-        print(f"Response: {response.text}")
+    # if response.usage_metadata:
+    #     print(f"Response: {response.text}")
+    if response.function_calls is not None:
+        return f"Calling function: {function_call.name}({function_call.args})"
     else:
-        raise RuntimeError("No valid response found")
+        print(f"Response: {response.text}")
+    # else:
+    #     raise RuntimeError("No valid response found")
     if args.verbose:
         print(f"User prompt: {args.user_prompt}")
         print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")
