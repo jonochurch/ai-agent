@@ -34,17 +34,30 @@ def main() -> None:
     )
     # if response.usage_metadata:
     #     print(f"Response: {response.text}")
+    function_results = []
     if response.function_calls is not None:
         for function_call in response.function_calls:
-            print(f"Calling function: {function_call.name}({function_call.args})")
+            # print(f"Calling function: {function_call.name}({function_call.args})")
+            function_call_result = call_function(function_call, verbose=args.verbose)
+            if not function_call_result.parts:
+                raise RuntimeError("parts list is empty")
+            if function_call_result.parts[0].function_response is None:
+                raise RuntimeError("function response is None")
+            if function_call_result.parts[0].function_response.response is None:
+                raise RuntimeError("No valid response found")
+            function_results.append(function_call_result.parts[0])
+            if args.verbose:
+                print(f"-> {function_call_result.parts[0].function_response.response}")
+
     else:
         print(f"Response: {response.text}")
-    # else:
-    #     raise RuntimeError("No valid response found")
-    if args.verbose:
-        print(f"User prompt: {args.user_prompt}")
-        print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")
-        print(f"Response tokens: {response.usage_metadata.candidates_token_count}")
+        # else:
+        # raise RuntimeError("No valid response found")
+    # print(f"User prompt: {args.user_prompt}")
+    # print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")
+    # print(
+    #     f"Response tokens: {response.usage_metadata.candidates_token_count}"
+    # )
 
 
 if __name__ == "__main__":
