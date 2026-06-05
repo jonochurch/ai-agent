@@ -27,7 +27,8 @@ def main() -> None:
     if args.verbose:
         print(f"User prompt: {args.user_prompt}\n")
 
-    generate_content(client, messages, args.verbose)
+    for call in range(20):
+        generate_content(client, messages, args.verbose)
 
 
 def generate_content(
@@ -40,6 +41,9 @@ def generate_content(
             tools=[available_functions], system_instruction=system_prompt
         ),
     )
+    if response.candidates:
+        for candidate in response.candidates:
+            messages.append(candidate.content)
     if not response.usage_metadata:
         raise RuntimeError("Gemini API response appears to be malformed")
 
@@ -65,6 +69,7 @@ def generate_content(
         if args.verbose:
             print(f"-> {function_call_result.parts[0].function_response.response}")
         function_results.append(function_call_result.parts[0])
+        messages.append(types.Content(role="user", parts=function_results))
 
 
 if __name__ == "__main__":
