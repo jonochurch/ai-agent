@@ -1,5 +1,6 @@
 import argparse
 import os
+import sys
 
 from dotenv import load_dotenv
 from google import genai
@@ -26,9 +27,13 @@ def main() -> None:
     ]
     if args.verbose:
         print(f"User prompt: {args.user_prompt}\n")
-
-    for call in range(20):
-        generate_content(client, messages, args.verbose)
+    iterations = 20
+    for call in range(iterations):
+        result = generate_content(client, messages, args.verbose)
+        if result:
+            break
+        if call == iterations - 1:
+            sys.exit(1)
 
 
 def generate_content(
@@ -54,11 +59,11 @@ def generate_content(
     if not response.function_calls:
         print("Response:")
         print(response.text)
-        return
+        return response.text
     function_results: list[types.Part] = []
 
     for function_call in response.function_calls:
-        function_call_result = call_function(function_call, verbose=args.verbose)
+        function_call_result = call_function(function_call, verbose=verbose)
         if not function_call_result.parts:
             raise RuntimeError("parts list is empty")
         if function_call_result.parts[0].function_response is None:
@@ -66,10 +71,10 @@ def generate_content(
         if function_call_result.parts[0].function_response.response is None:
             raise RuntimeError("No valid response found")
 
-        if args.verbose:
+        if verbose:
             print(f"-> {function_call_result.parts[0].function_response.response}")
         function_results.append(function_call_result.parts[0])
-        messages.append(types.Content(role="user", parts=function_results))
+    messages.append(types.Content(role="user", parts=function_results))
 
 
 if __name__ == "__main__":
